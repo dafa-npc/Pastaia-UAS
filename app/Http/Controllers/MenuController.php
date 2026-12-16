@@ -66,14 +66,10 @@ class MenuController extends Controller
         $validated = $request->validate($this->rules(true), $this->messages());
 
         if ($request->hasFile('gambar')) {
-            // Hapus gambar lama dari storage
-            if ($menu->gambar) {
-                Storage::disk('public')->delete($menu->gambar);
-            }
-
-            $validated['gambar'] = $request->file('gambar')->store('menus', 'public');
+            $file = $request->file('gambar');
+            $validated['gambar'] = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
         } else {
-            // Tidak upload gambar baru: pertahankan gambar lama
+            // tidak upload gambar baru: pertahankan gambar lama
             unset($validated['gambar']);
         }
 
@@ -86,9 +82,9 @@ class MenuController extends Controller
     // DELETE: hapus data beserta file gambarnya
     public function destroy(Menu $menu)
     {
-        if ($menu->gambar) {
-            Storage::disk('public')->delete($menu->gambar);
-        }
+    if ($menu->gambar && !str_starts_with($menu->gambar, 'data:image') && !str_starts_with($menu->gambar, 'images/')) {
+        Storage::disk('public')->delete($menu->gambar);
+    }
 
         $menu->delete();
 

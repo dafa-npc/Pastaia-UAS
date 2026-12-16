@@ -61,8 +61,13 @@ class Menu extends Model
     }
 
     // $menu->gambar_url (untuk tampilan web)
+// $menu->gambar_url (untuk tampilan web)
     public function getGambarUrlAttribute(): string
     {
+        if (str_starts_with($this->gambar ?? '', 'data:image')) {
+            return $this->gambar;
+        }
+
         if ($this->gambar) {
             if (Storage::disk('public')->exists($this->gambar)) {
                 return asset('storage/' . $this->gambar);
