@@ -21,3 +21,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('menus/export-pdf', [MenuController::class, 'exportPdf'])->name('menus.export-pdf');
     Route::resource('menus', MenuController::class);
 });
+
+Route::get('/storage/{path}', function ($path) {
+    $file = storage_path('app/public/' . $path);
+    if (!file_exists($file)) {
+        abort(404);
+    }
+    return response()->file($file);
+})->where('path', '.*');
